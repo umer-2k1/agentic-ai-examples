@@ -1,0 +1,200 @@
+# LiteLLM Lab — live gateway configuration.
+# Edit this file (or the Config tab in the UI) and reload it without restart.
+# Secrets are read from the repository root .env, never stored here.
+#
+# Request flow:
+#   guardrails -> rate limit -> query classifier (LLM judge) -> cache
+#   -> LiteLLM Router (task alias) -> provider -> cost from LiteLLM pricing DB
+
+model_list:
+  # ---- OpenCode models use LiteLLM's native opencode_go/ provider ----
+  # Every model below exists in LiteLLM's live pricing database.
+  - model_name: fast
+    litellm_params:
+      model: opencode_go/deepseek-v4.1-flash
+      api_key: ${OPENCODE_API_KEY}
+      reasoning_effort: low
+      weight: 1
+    model_info:
+      id: opencode-deepseek-flash
+      display_name: DeepSeek V4.1 Flash
+      provider: OpenCode
+      role: Fast answer
+      description: Quick facts, simple math, short direct answers.
+
+  - model_name: reasoning
+    litellm_params:
+      model: opencode_go/kimi-k3.1-pro
+      api_key: ${OPENCODE_API_KEY}
+      reasoning_effort: low
+      weight: 1
+    model_info:
+      id: opencode-kimi-pro
+      display_name: Kimi K3.1 Pro
+      provider: OpenCode
+      role: Reasoning
+      description: Analysis, trade-offs, proofs and step-by-step explanations.
+
+  - model_name: coding
+    litellm_params:
+      model: opencode_go/glm-5.3
+      api_key: ${OPENCODE_API_KEY}
+      reasoning_effort: low
+      weight: 1
+    model_info:
+      id: opencode-glm
+      display_name: GLM-5.3
+      provider: OpenCode
+      role: Coding
+      description: Code generation, debugging, refactoring and technical implementation.
+
+  - model_name: writing
+    litellm_params:
+      model: opencode_go/claude-haiku-5-5
+      api_key: ${OPENCODE_API_KEY}
+      weight: 1
+    model_info:
+      id: opencode-claude-haiku
+      display_name: Claude Haiku 5.5
+      provider: OpenCode
+      role: Document generation
+      description: Emails, reports, proposals, letters and long-form writing.
+
+  - model_name: summary
+    litellm_params:
+      model: opencode_go/qwen3.8-flash
+      api_key: ${OPENCODE_API_KEY}
+      reasoning_effort: low
+      weight: 1
+    model_info:
+      id: opencode-qwen-summary
+      display_name: Qwen3.8 Flash
+      provider: OpenCode
+      role: Summarization
+      description: Summaries, extraction, key points and short briefs.
+
+  # OpenCode Go's listed models output text only. This alias is the image
+  # generation route so you can see classification work; swap the model below
+  # for an image-capable deployment when your gateway has one.
+  - model_name: image
+    litellm_params:
+      model: opencode_go/gemini-4-argon
+      api_key: ${OPENCODE_API_KEY}
+      weight: 1
+    model_info:
+      id: opencode-gemini-image
+      display_name: Gemini 4 Argon
+      provider: OpenCode
+      role: Image generation route
+      description: Configured image route; OpenCode Go lists text output, so swap for an image-capable model for real images.
+
+  # ---- Cross-provider load balancing (weighted simple-shuffle) ----
+  - model_name: balanced
+    litellm_params:
+      model: opencode_go/deepseek-v4.1-flash
+      api_key: ${OPENCODE_API_KEY}
+      reasoning_effort: low
+      weight: 2
+    model_info:
+      id: opencode-deepseek-balanced
+      display_name: DeepSeek V4.1 Flash
+      provider: OpenCode
+      role: Load balanced (weight 2)
+      description: OpenCode side of the load balanced pool.
+
+  - model_name: balanced
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: ${GROQ_API_KEY}
+      weight: 1
+    model_info:
+      id: groq-gpt-oss-balanced
+      display_name: GPT-OSS 120B
+      provider: Groq
+      role: Load balanced (weight 1)
+      description: Groq side of the load balanced pool.
+
+  # ---- Classifier + backup provider ----
+  - model_name: groq
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: ${GROQ_API_KEY}
+      weight: 1
+    model_info:
+      id: groq-gpt-oss
+      display_name: GPT-OSS 120B
+      provider: Groq
+      role: Query classifier + backup
+      description: Fast Groq model used as the LLM judge and as the failover target.
+
+  # Optional extra OpenCode models you can swap in with a config edit:
+  # opencode_go/deepseek-v4-pro, opencode_go/glm-5.3-flash, opencode_go/grok-4.7,
+  # opencode_go/gpt-5.6-luna, opencode_go/qwen3.8-max, opencode_go/minimax-m3.
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 2
+  retry_after: 0
+  allowed_fails: 1
+  cooldown_time: 20
+  timeout: 45
+  fallbacks:
+    - fast: [groq]
+    - reasoning: [groq]
+    - coding: [groq]
+    - writing: [groq]
+    - summary: [groq]
+    - image: [groq]
+    - balanced: [groq]
+
+rate_limit:
+  requests_per_minute: 20
+
+cache:
+  enabled: true
+  ttl_seconds: 300
+  type: local
+
+guardrails:
+  pii_masking: true
+  prompt_injection: true
+
+# Every query is classified first by an LLM judge.
+# The judge returns task, route, complexity, confidence and a short reason.
+classifier:
+  enabled: true
+  alias: groq
+  max_tokens: 160
+  temperature: 0.0
+
+# Task -> alias routing table. The classifier picks one task from this table.
+tasks:
+  fast_answer:
+    label: Fast answer
+    alias: fast
+    hint: Simple facts, greetings, date/time questions, quick calculations and direct short answers.
+  reasoning:
+    label: Reasoning
+    alias: reasoning
+    hint: Analysis, comparison, trade-offs, proofs, planning and multi-step thinking.
+  coding:
+    label: Coding
+    alias: coding
+    hint: Write, debug, explain or refactor code, scripts, SQL, regexes and technical configs.
+  document_generation:
+    label: Document generation
+    alias: writing
+    hint: Draft emails, reports, proposals, cover letters, essays and structured documents.
+  summarization:
+    label: Summarization
+    alias: summary
+    hint: Summarize, extract key points, condense text, TL;DR and bullet briefs.
+  image_generation:
+    label: Image generation
+    alias: image
+    hint: Generate, draw or design an image, logo, illustration, photo or visual.
+
+# Pricing is read live from LiteLLM's built-in pricing database
+# (litellm.model_cost and completion_cost). No rates are hardcoded here.
+# OpenCode Go responses also report provider usage cost, which LiteLLM uses
+# when available. If a model is missing from the database, the UI says so.

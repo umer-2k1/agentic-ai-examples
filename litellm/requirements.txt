@@ -1,0 +1,5 @@
+litellm>=1.114.1
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pyyaml>=6.0
+python-dotenv>=1.0
