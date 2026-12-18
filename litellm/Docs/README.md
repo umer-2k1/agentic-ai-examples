@@ -57,7 +57,8 @@ Production LiteLLM Proxy can replace these with Redis, Postgres, virtual keys an
 
 ## Diagram
 
-See [`diagrams/litellm-gateway.png`](diagrams/litellm-gateway.png) for the one-page visual overview.
+See [`diagrams/litellm-gateway.html`](diagrams/litellm-gateway.html) for the interactive diagram: click tasks, providers and feature tiles to watch a request route.
+Static preview: [`diagrams/litellm-gateway.png`](diagrams/litellm-gateway.png).
 Editable source: [`diagrams/litellm-gateway.excalidraw`](diagrams/litellm-gateway.excalidraw).
 Vector version: [`diagrams/litellm-gateway.svg`](diagrams/litellm-gateway.svg).
 

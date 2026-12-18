@@ -6,22 +6,34 @@ Hand-drawn whiteboard-style diagram, inspired by the sketch explainer style of t
 
 | File | Use |
 |---|---|
-| `litellm-gateway.png` | 2x raster preview for GitHub, slides and quick look |
+| `litellm-gateway.html` | Interactive version: click tasks, providers and feature tiles; watch a packet route through LiteLLM. Includes an Auto tour. |
+| `litellm-gateway.png` | 2x raster preview for GitHub, slides and quick look (3920 × 2220) |
 | `litellm-gateway.svg` | Vector preview, Virgil font embedded, 1960 × 1110 |
 | `litellm-gateway.excalidraw` | Editable scene; open at [excalidraw.com](https://excalidraw.com) |
 
 ## What it shows
 
-- **Title:** "One SDK for every model: LiteLLM as your smart gateway"
+- **Headline:** "Why your app should never call an LLM directly again"
 - **Top yellow box:** your app uses one SDK, one schema and one bill.
-- **Green LiteLLM hub:** smart middleware between your app and every model.
+- **Green LiteLLM hub:** smart middleware between your app and every model, with the LiteLLM train mark from litellm.ai.
   - Smart routing: task goes to the best model
   - Retries and automatic fallback
   - Cache: Redis or local
   - Cost tracking and cost per call
   - Guardrails: PII masking and prompt injection
   - Load balancing and model swap through config
-- **Provider boxes:** OpenAI, Anthropic, Gemini, DeepSeek and OpenRouter as the alternate gateway.
+- **Four provider boxes:** OpenAI, Anthropic, Gemini and DeepSeek, using their proper brand logo marks.
+
+## Interactive page
+
+Open `litellm-gateway.html` in a browser:
+
+- Click a **task chip** (fast answer, write code, compare options, draft email, summarize, describe image) to fire a packet from the app box, through the LiteLLM hub tiles, to the selected provider.
+- Click an **Auto tour** button to play all task routes in sequence.
+- Click or hover a **provider** to see what LiteLLM does for that provider.
+- Click or hover a **feature tile** inside the hub to see that capability explained.
+- The top-right `litellm.ai` handle is a live link.
+- Keyboard support: Tab to a provider or feature tile and press Enter or Space.
 
 ## Style notes
 
@@ -30,11 +42,11 @@ Hand-drawn whiteboard-style diagram, inspired by the sketch explainer style of t
 | Background | white with light dot grid |
 | Font | Virgil / Excalifont handwritten |
 | Roughness | 1, hand-drawn outline plus light sketch pass |
-| Corner radius | 15 to 27 px |
 | Fill | pastel diagonal hatching on white |
 | Title underline | `#4dabf7`, 8 px |
 | Accent fills | yellow `#ffec99`, green `#b2f2bb`, violet `#d0bfff`, orange `#ffd8a8`, blue `#a5d8ff`, cyan `#c5f6fa` |
+| Brand marks | OpenAI knot, Anthropic mark, Gemini spark, DeepSeek whale, LiteLLM train |
 
 ## Editing
 
-Open `litellm-gateway.excalidraw` in Excalidraw. Elements are separate shapes and text, so you can change labels, add a provider box or move arrows. Paths and fills in the SVG preview were generated from the same layout. If you need to regenerate all three files, edit the layout constants and run the generator again.
+Open `litellm-gateway.excalidraw` in Excalidraw. Shapes, text and embedded brand logos are separate elements, so you can change labels, add a provider box or move arrows. The SVG, PNG and interactive HTML share the same layout and assets.
