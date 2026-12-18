@@ -54,3 +54,10 @@ The outage lab builds a sandbox LiteLLM Router whose failed-provider deployments
 
 Cache, rate limiting, metrics and traces are in memory. This keeps setup simple.
 Production LiteLLM Proxy can replace these with Redis, Postgres, virtual keys and budgets.
+
+## Diagram
+
+See [`diagrams/litellm-gateway.png`](diagrams/litellm-gateway.png) for the one-page visual overview.
+Editable source: [`diagrams/litellm-gateway.excalidraw`](diagrams/litellm-gateway.excalidraw).
+Vector version: [`diagrams/litellm-gateway.svg`](diagrams/litellm-gateway.svg).
+
