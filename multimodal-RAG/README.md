@@ -3,7 +3,7 @@
 Search a PDF by meaning — including the parts that are not text: tables, embedded images and
 **vector charts**. Answers are grounded, cited by page, and streamed token by token.
 
-**Docs:** [learning notes](Docs/README.md) · [architecture](ARCHITECTURE.md)
+**Docs:** [learning notes](Docs/README.md) · [architecture](ARCHITECTURE.md) · **interactive map:** [Docs/diagrams/multimodal-rag-architecture.html](Docs/diagrams/multimodal-rag-architecture.html)
 
 ---
 

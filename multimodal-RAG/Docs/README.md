@@ -29,6 +29,8 @@ Serving is two stages: **retrieval** (find candidates) and **generation** (read 
 
 ![End-to-end architecture](diagrams/06-end-to-end.png)
 
+**Interactive architecture map:** [diagrams/multimodal-rag-architecture.html](diagrams/multimodal-rag-architecture.html) — two separate pipelines (ingestion, retrieval) around one shared Qdrant collection. Click chips to run an ingest or a question; click tiles to read what each part does behind the scenes.
+
 ---
 
 ## Files
